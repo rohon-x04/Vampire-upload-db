@@ -1,0 +1,24 @@
+services:
+  api:
+    image: aiogram/telegram-bot-api:latest
+    restart: unless-stopped
+    environment:
+      TELEGRAM_API_ID: ${TELEGRAM_API_ID}
+      TELEGRAM_API_HASH: ${TELEGRAM_API_HASH}
+      TELEGRAM_LOCAL: "1"
+    volumes:
+      - tgdata:/var/lib/telegram-bot-api
+  bot:
+    image: python:3.11-slim
+    restart: unless-stopped
+    depends_on: [api]
+    working_dir: /app
+    env_file: .env
+    environment:
+      BOT_API_URL: http://api:8081
+    command: sh -c "pip install -q -r requirements.txt && python bot.py"
+    volumes:
+      - .:/app
+      - tgdata:/var/lib/telegram-bot-api
+volumes:
+  tgdata:
